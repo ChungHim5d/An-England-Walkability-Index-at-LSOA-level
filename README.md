@@ -1,25 +1,76 @@
-# BCC sample project folder
+# An England Walkability Index at LSOA Level
 
-This git repository contains a shell that should be used as the default structure for new projects
-in the analytical team.  It won't fit all circumstances perfectly, and you can make changes and issue a 
-pull request for new features / changes.
+A reproducible England-wide Walkability Index (WI) adapted from the **US EPA National Walkability Index**, using publicly available English data.
 
-The aim of this template is two-fold: firstly to give a common structure for analytical projects to aid
-reproducibility, secondly to allow for additional security settings as default to prevent accidental upload of files that should not be committed to Git and GitHub.
-
-__Please update/replace this README file with one relevant to your project__
-
-## To use this template, please use the following practises:
-
-* Put any data files in the `data` folder.  This folder is explicitly named in the .gitignore file.  A further layer of security is that all xls, xlsx, csv and pdf files are also explicit ignored in the whole folder as well.  ___If you need to commit one of these files, you must use the `-f` (force) command in `commit`, but you must be sure there is no identifiable data.__
-* Save any documentation, images of support files in the `assets` folder.  This does not mean you should avoid commenting your code, but if you have an operating procedure or supporting documents, add them to this folder.
-* Please save all outputs: data, formatted tables, graphs etc. in the output folder.  This is also implicitly ignored by git, but you can use the `-f` (force) command in `commit` to add any you wish to publish to github.
+The index measures how supportive the built environment is for walking and was developed to support subsequent analysis of the mismatch between **walkability and heat exposure in Birmingham**.
 
 
-### Please also consider the following:
-* Linting your code.  This is a formatting process that follows a rule set.  We broadly encourage the tidyverse standard, and recommend the `lintr` package.
-* Comment your code to make sure others can follow.
-* Consider your naming conventions: we recommend `snake case` where spaces are replaced by underscores and no capitals are use. E.g. `outpatient_referral_data`
+
+## Method
+
+Analysis is conducted at **2021 LSOA level across England**.
+
+The index contains four components adapted from the EPA methodology:
+
+1. **D3b — Intersection density**  
+   Weighted pedestrian and multimodal street intersections per km², derived from OpenStreetMap.
+
+2. **D4a — Proximity to public transport**  
+   Walking-network distance from each LSOA population-weighted centroid to the nearest active public transport stop, calculated using a locally hosted OSRM pedestrian-routing engine.
+
+3. **D2b — Employment mix**  
+   Normalised entropy across eight employment groups derived from BRES 2021.
+
+4. **D2a — Employment and household mix**  
+   Normalised entropy across five employment groups and Census 2021 household counts.
+
+Each component is ranked into 20 quantiles across England and combined using the EPA weighting:
+
+$$
+WI =
+\frac{D3b}{3}
++
+\frac{D4a}{3}
++
+\frac{D2a}{6}
++
+\frac{D2b}{6}
+$$
+
+Higher scores indicate a more **walk-supportive built environment**.
+
+## Data
+
+| Source | Use |
+|---|---|
+| OpenStreetMap  | Pedestrian and road network for intersection density |
+|  NaPTAN | Public transport stops |
+| ONS BRES 2021 via NOMIS | Employment mix |
+| Census 2021 via NOMIS | Household counts |
+| ONS LSOA 2021 boundaries | Analysis geography |
+| ONS population-weighted centroids | Origin points for transit accessibility |
+
+## Main code
+
+- `01_d3b_intersection.R` — prepare street-network and calculate intersection density
+- `02_d4a_transit_distance.R` — calculate walking distance to nearest transit stop
+- `03_d2b_employment_employhh_mix.R` — calculate employment and household mix
+- `04_walkability_index.R...` — component ranking and final Walkability Index
+- `england_walkability_index.qmd` — quarto report of the analysis
+
+## Output
+
+- England-wide Walkability Index at LSOA level (published under the data/processed folder)
 
 
-This repository is dual licensed under the [Open Government v3]([https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) & MIT. All code can outputs are subject to Crown Copyright.
+## Requirements
+
+R with packages including `tidyverse`, `sf`, `osmextract`, `sfnetworks`, `spdep`, `tmap`, `nngeo`, `osrm`, `future` and `furrr`.
+
+A locally hosted **OSRM pedestrian-routing server** is used to produce the England-wide D4a network-distance calculation.
+
+## Disclaimer
+
+This index was developed using a rigorous, transparent and reproducible methodology informed by the US EPA National Walkability Index. However, the England adaptation has **not been peer reviewed or independently validated** and should not be considered an official measure of walkability. Results should therefore be interpreted with appropriate caution.
+
+Contains OS data © Crown copyright and database right. Source: Office for National Statistics, licensed under the Open Government Licence v3.0. OpenStreetMap data © OpenStreetMap contributors, available under the Open Database Licence.
