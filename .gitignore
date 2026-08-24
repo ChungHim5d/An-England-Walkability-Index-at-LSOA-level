@@ -13,7 +13,7 @@
 # Ignore everything inside data by default
 /data/*
 
-# Allow the processed directory to be inspected
+# Allow the processed directory
 !/data/processed/
 
 # Ignore everything inside processed
@@ -42,3 +42,9 @@
 *.ppt
 *.pptx
 *.svg
+
+# =====================================================
+# Publish rendered Quarto site
+# =====================================================
+!/docs/
+!/docs/**
